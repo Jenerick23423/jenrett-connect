@@ -1,0 +1,691 @@
+﻿<div class="jenrett-scene" data-jenrett-scene>
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  import * as THREE from "three";
+  import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+  const root = document.querySelector("[data-jenrett-scene]");
+
+  if (root instanceof HTMLElement) {
+    const canvas = root.querySelector("canvas");
+
+    if (canvas instanceof HTMLCanvasElement) {
+
+      const BRAND = {
+        blue: "#0a9ff0",
+        white: "#eef3f7",
+        green: "#93cf2b",
+        cyan: "#0cd6ff"
+      };
+
+      function glowTexture() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+
+        const g = c.getContext("2d");
+
+        if (!g) return new THREE.Texture();
+
+        const grd = g.createRadialGradient(
+          64, 64, 0,
+          64, 64, 64
+        );
+
+        grd.addColorStop(0, "rgba(255,255,255,1)");
+        grd.addColorStop(0.18, "rgba(120,235,255,.9)");
+        grd.addColorStop(0.45, "rgba(12,214,255,.25)");
+        grd.addColorStop(1, "rgba(12,214,255,0)");
+
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 128, 128);
+
+        const texture = new THREE.CanvasTexture(c);
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        return texture;
+      }
+
+      function haloTexture(color: string) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+
+        const g = c.getContext("2d");
+
+        if (!g) return new THREE.Texture();
+
+        const col = new THREE.Color(color);
+
+        const rgb =
+          `${Math.round(col.r * 255)},` +
+          `${Math.round(col.g * 255)},` +
+          `${Math.round(col.b * 255)}`;
+
+        const grd = g.createRadialGradient(
+          64, 64, 0,
+          64, 64, 64
+        );
+
+        grd.addColorStop(0, `rgba(${rgb},.55)`);
+        grd.addColorStop(0.5, `rgba(${rgb},.12)`);
+        grd.addColorStop(1, `rgba(${rgb},0)`);
+
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 128, 128);
+
+        const texture = new THREE.CanvasTexture(c);
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        return texture;
+      }
+
+      function makeCube(color: string, size: number) {
+        const base = new THREE.Color(color);
+
+        const material = new THREE.MeshPhysicalMaterial({
+          color: base,
+          roughness: 0.34,
+          metalness: 0.05,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.22,
+          emissive: base.clone().multiplyScalar(0.12),
+          envMapIntensity: 0.85
+        });
+
+        const mesh = new THREE.Mesh(
+          new RoundedBoxGeometry(
+            size,
+            size,
+            size,
+            6,
+            size * 0.11
+          ),
+          material
+        );
+
+        mesh.rotation.set(
+          Math.atan(1 / Math.SQRT2),
+          Math.PI / 4,
+          0
+        );
+
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: haloTexture(color),
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            transparent: true,
+            opacity: 0.35
+          })
+        );
+
+        halo.scale.setScalar(size * 3.2);
+        halo.position.z = -0.4;
+
+        const holder = new THREE.Group();
+
+        holder.add(halo);
+        holder.add(mesh);
+
+        return {
+          holder,
+          mesh,
+          material,
+          halo
+        };
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance"
+      });
+
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 1.7)
+      );
+
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+
+      const scene = new THREE.Scene();
+
+      scene.fog = new THREE.Fog(
+        0x030c15,
+        9,
+        20
+      );
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+
+      const environment =
+        pmrem.fromScene(
+          new RoomEnvironment(),
+          0.04
+        ).texture;
+
+      scene.environment = environment;
+
+      const camera =
+        new THREE.PerspectiveCamera(
+          32,
+          1,
+          0.1,
+          60
+        );
+
+      camera.position.set(
+        0,
+        0,
+        8
+      );
+
+      const key =
+        new THREE.DirectionalLight(
+          0xffffff,
+          2.4
+        );
+
+      key.position.set(
+        3,
+        5,
+        5
+      );
+
+      scene.add(key);
+
+      const fill =
+        new THREE.HemisphereLight(
+          0xdff4ff,
+          0x030c15,
+          0.7
+        );
+
+      scene.add(fill);
+
+      const rim =
+        new THREE.DirectionalLight(
+          BRAND.cyan,
+          2.2
+        );
+
+      rim.position.set(
+        -4,
+        1,
+        3
+      );
+
+      scene.add(rim);
+
+      // -------------------------
+      // LOGO 3D
+      // -------------------------
+
+      const logo = new THREE.Group();
+
+      scene.add(logo);
+
+      const size = 0.86;
+
+      const cubeData = [
+        {
+          ...makeCube(BRAND.blue, size),
+          base: new THREE.Vector3(
+            0.42,
+            1.2,
+            0
+          ),
+          phase: 0
+        },
+
+        {
+          ...makeCube(BRAND.white, size),
+          base: new THREE.Vector3(
+            -0.42,
+            0,
+            0
+          ),
+          phase: 2.1
+        },
+
+        {
+          ...makeCube(BRAND.green, size),
+          base: new THREE.Vector3(
+            0.42,
+            -1.2,
+            0
+          ),
+          phase: 4.2
+        }
+      ];
+
+      cubeData.forEach((cube) => {
+        cube.holder.position.copy(cube.base);
+        logo.add(cube.holder);
+      });
+
+      // -------------------------
+      // CONECTORES
+      // -------------------------
+
+      const glow = glowTexture();
+
+      const nodeMaterial =
+        new THREE.SpriteMaterial({
+          map: glow,
+          color: 0xffffff,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          transparent: true
+        });
+
+      const anchors = [
+        {
+          cube: 0,
+          local: new THREE.Vector3(
+            0.36,
+            -0.08,
+            0.36
+          )
+        },
+
+        {
+          cube: 1,
+          local: new THREE.Vector3(
+            0.38,
+            0.1,
+            -0.1
+          )
+        },
+
+        {
+          cube: 1,
+          local: new THREE.Vector3(
+            -0.38,
+            -0.12,
+            0.3
+          )
+        },
+
+        {
+          cube: 2,
+          local: new THREE.Vector3(
+            -0.38,
+            -0.1,
+            0.34
+          )
+        }
+      ];
+
+      const nodeSprites =
+        anchors.map(() => {
+
+          const sprite =
+            new THREE.Sprite(
+              nodeMaterial.clone()
+            );
+
+          sprite.scale.setScalar(0.34);
+
+          logo.add(sprite);
+
+          return sprite;
+        });
+
+      const nodeCores =
+        anchors.map(() => {
+
+          const core =
+            new THREE.Mesh(
+              new THREE.SphereGeometry(
+                0.055,
+                16,
+                16
+              ),
+
+              new THREE.MeshBasicMaterial({
+                color: BRAND.cyan,
+                toneMapped: false
+              })
+            );
+
+          logo.add(core);
+
+          return core;
+        });
+
+      const tubeMaterial =
+        new THREE.MeshBasicMaterial({
+          color: BRAND.cyan,
+          toneMapped: false
+        });
+
+      const tubes = [
+        new THREE.Mesh(
+          new THREE.BufferGeometry(),
+          tubeMaterial
+        ),
+
+        new THREE.Mesh(
+          new THREE.BufferGeometry(),
+          tubeMaterial
+        )
+      ];
+
+      tubes.forEach((tube) =>
+        logo.add(tube)
+      );
+
+      let curves: THREE.CatmullRomCurve3[] = [];
+
+      function anchorPosition(index: number) {
+        const anchor = anchors[index];
+
+        const cube =
+          cubeData[anchor.cube];
+
+        const point =
+          anchor.local.clone();
+
+        cube.mesh.localToWorld(point);
+
+        logo.worldToLocal(point);
+
+        return point;
+      }
+
+      function updateConnectors() {
+
+        const p0 = anchorPosition(0);
+        const p1 = anchorPosition(1);
+
+        const p2 = anchorPosition(2);
+        const p3 = anchorPosition(3);
+
+        curves = [
+
+          new THREE.CatmullRomCurve3([
+            p0,
+
+            p0.clone().add(
+              new THREE.Vector3(
+                0.45,
+                -0.1,
+                0.1
+              )
+            ),
+
+            p1.clone().add(
+              new THREE.Vector3(
+                0.55,
+                0.25,
+                0.1
+              )
+            ),
+
+            p1
+          ]),
+
+          new THREE.CatmullRomCurve3([
+            p2,
+
+            p2.clone().add(
+              new THREE.Vector3(
+                -0.5,
+                -0.25,
+                0.05
+              )
+            ),
+
+            p3.clone().add(
+              new THREE.Vector3(
+                -0.55,
+                0.2,
+                0.05
+              )
+            ),
+
+            p3
+          ])
+        ];
+
+        tubes.forEach(
+          (tube, index) => {
+
+            tube.geometry.dispose();
+
+            tube.geometry =
+              new THREE.TubeGeometry(
+                curves[index],
+                48,
+                0.022,
+                8,
+                false
+              );
+          }
+        );
+
+        anchors.forEach(
+          (_, index) => {
+
+            const position =
+              anchorPosition(index);
+
+            nodeSprites[index]
+              .position
+              .copy(position);
+
+            nodeCores[index]
+              .position
+              .copy(position);
+          }
+        );
+      }
+
+      // -------------------------
+      // PULSOS
+      // -------------------------
+
+      const pulseMaterial =
+        new THREE.SpriteMaterial({
+          map: glow,
+          color: 0xffffff,
+          blending:
+            THREE.AdditiveBlending,
+          depthWrite: false,
+          transparent: true
+        });
+
+      const pulses =
+        Array.from(
+          { length: 4 },
+          (_, index) => {
+
+            const sprite =
+              new THREE.Sprite(
+                pulseMaterial.clone()
+              );
+
+            sprite.scale.setScalar(0.28);
+
+            sprite.userData.offset =
+              index / 4;
+
+            logo.add(sprite);
+
+            return sprite;
+          }
+        );
+
+      // -------------------------
+      // MOVIMIENTO
+      // -------------------------
+
+      const clock =
+        new THREE.Clock();
+
+      function resize() {
+
+        const width =
+          root.clientWidth;
+
+        const height =
+          root.clientHeight;
+
+        renderer.setSize(
+          width,
+          height,
+          false
+        );
+
+        camera.aspect =
+          width / height;
+
+        camera.updateProjectionMatrix();
+      }
+
+      resize();
+
+      window.addEventListener(
+        "resize",
+        resize
+      );
+
+      function animate() {
+
+        const time =
+          clock.getElapsedTime();
+
+        cubeData.forEach(
+          (cube, index) => {
+
+            cube.holder.position.y =
+              cube.base.y +
+              Math.sin(
+                time * 0.85 +
+                cube.phase
+              ) * 0.065;
+
+            cube.holder.rotation.y =
+              Math.sin(
+                time * 0.42 +
+                cube.phase
+              ) * 0.06;
+
+            cube.holder.rotation.x =
+              Math.cos(
+                time * 0.35 +
+                cube.phase
+              ) * 0.025;
+
+            const haloMaterial =
+              cube.halo.material as
+                THREE.SpriteMaterial;
+
+            haloMaterial.opacity =
+              0.28 +
+              Math.sin(
+                time * 1.1 +
+                index
+              ) * 0.06;
+          }
+        );
+
+        updateConnectors();
+
+        if (curves.length === 2) {
+
+          pulses.forEach(
+            (pulse, index) => {
+
+              const curve =
+                curves[index % 2];
+
+              const progress =
+                (
+                  time * 0.18 +
+                  pulse.userData.offset
+                ) % 1;
+
+              pulse.position.copy(
+                curve.getPoint(progress)
+              );
+
+              const pulseMat =
+                pulse.material as
+                  THREE.SpriteMaterial;
+
+              pulseMat.opacity =
+                0.65 +
+                Math.sin(
+                  time * 4 +
+                  index
+                ) * 0.25;
+            }
+          );
+        }
+
+        logo.rotation.y =
+          Math.sin(time * 0.18) *
+          0.06;
+
+        renderer.render(
+          scene,
+          camera
+        );
+
+        requestAnimationFrame(
+          animate
+        );
+      }
+
+      animate();
+    }
+  }
+</script>
+
+<style>
+  .jenrett-scene {
+    position: relative;
+
+    width: 100%;
+    height: clamp(
+      350px,
+      95vw,
+      520px
+    );
+
+    overflow: hidden;
+
+    touch-action: pan-y;
+  }
+
+  canvas {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+  }
+
+  .jenrett-scene::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 15% 10%;
+
+    pointer-events: none;
+
+    background:
+      radial-gradient(
+        ellipse,
+        rgba(12,214,255,.06),
+        transparent 68%
+      );
+
+    filter: blur(30px);
+  }
+</style>

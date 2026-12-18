@@ -1,0 +1,993 @@
+﻿---
+import { contacts } from "../config/contacts";
+
+const channels = [
+  {
+    key: "whatsapp",
+    number: "01",
+    name: "WhatsApp",
+    detail: "+56 9 8639 7333",
+    action: "INICIAR CONVERSACIÓN",
+    color: "#93cf2b",
+    icon: "whatsapp"
+  },
+  {
+    key: "linkedin",
+    number: "02",
+    name: "LinkedIn",
+    detail: "JENRETT",
+    action: "CONECTAR",
+    color: "#0a9ff0",
+    icon: "linkedin"
+  },
+  {
+    key: "email",
+    number: "03",
+    name: "Correo",
+    detail: "contacto@jenrett.com",
+    action: "ENVIAR CORREO",
+    color: "#eef3f7",
+    icon: "email"
+  },
+  {
+    key: "instagram",
+    number: "04",
+    name: "Instagram",
+    detail: "@jenrettchile_",
+    action: "VER INSTAGRAM",
+    color: "#0cd6ff",
+    icon: "instagram"
+  }
+];
+
+const enabledChannels = channels.filter((channel) => {
+  const contact = contacts[channel.key as keyof typeof contacts];
+  return contact?.enabled;
+});
+---
+
+<section class="channels" id="contacto">
+
+  <div class="channels__head">
+
+    <div class="channels__eyebrow">
+      <span class="live-dot"></span>
+      <span>CANALES JENRETT</span>
+      <span class="head-line"></span>
+      <span class="status">ONLINE</span>
+    </div>
+
+    <h2>
+      CONECTEMOS
+      <span>UNA IDEA.</span>
+    </h2>
+
+    <p>
+      Elige un canal. Nosotros nos encargamos del resto.
+    </p>
+
+  </div>
+
+  <div class="channels__grid">
+
+    {enabledChannels.map((channel) => {
+      const contact =
+        contacts[channel.key as keyof typeof contacts];
+
+      return (
+        <a
+          class="channel"
+          href={contact.href}
+          target={channel.key === "email" ? undefined : "_blank"}
+          rel={channel.key === "email" ? undefined : "noopener noreferrer"}
+          style={`--accent:${channel.color}`}
+          aria-label={`${channel.name}: ${channel.action}`}
+        >
+
+          <div class="channel__top">
+
+            <span class="channel__number">
+              /{channel.number}
+            </span>
+
+            <div class="channel__icon">
+
+              {channel.icon === "whatsapp" && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M12.04 2a9.84 9.84 0 0 0-8.4 14.96L2 22l5.2-1.61A9.96 9.96 0 1 0 12.04 2Zm0 17.99a8.05 8.05 0 0 1-4.1-1.12l-.29-.17-3.08.96 1-3-.2-.31a8.03 8.03 0 1 1 6.67 3.64Zm4.42-6.02c-.24-.12-1.43-.71-1.65-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.59 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"
+                  />
+                </svg>
+              )}
+
+              {channel.icon === "linkedin" && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M5.34 7.5H2.1V21h3.24V7.5ZM3.72 2A1.88 1.88 0 1 0 3.72 5.76 1.88 1.88 0 0 0 3.72 2ZM21.9 13.26c0-4.07-2.17-5.96-5.07-5.96-2.34 0-3.38 1.28-3.96 2.18V7.5H9.63V21h3.24v-6.69c0-1.76.34-3.47 2.52-3.47 2.15 0 2.18 2.01 2.18 3.58V21h3.24l1.09-7.74Z"
+                  />
+                </svg>
+              )}
+
+              {channel.icon === "email" && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    d="M3 5.5h18v13H3zM3.8 6.3 12 13l8.2-6.7"
+                  />
+                </svg>
+              )}
+
+              {channel.icon === "instagram" && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect
+                    x="3"
+                    y="3"
+                    width="18"
+                    height="18"
+                    rx="5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle
+                    cx="17.5"
+                    cy="6.7"
+                    r="1.1"
+                    fill="currentColor"
+                  />
+                </svg>
+              )}
+
+            </div>
+
+          </div>
+
+          <div class="channel__visual">
+
+            <div class="orbit orbit--one"></div>
+            <div class="orbit orbit--two"></div>
+
+            <div class="cube-wrap">
+
+              <div class="cube">
+
+                <div class="cube__face cube__front">
+                  <div class="cube-logo">
+
+                    {channel.icon === "whatsapp" && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="currentColor"
+                          d="M12.04 2a9.84 9.84 0 0 0-8.4 14.96L2 22l5.2-1.61A9.96 9.96 0 1 0 12.04 2Zm0 17.99a8.05 8.05 0 0 1-4.1-1.12l-.29-.17-3.08.96 1-3-.2-.31a8.03 8.03 0 1 1 6.67 3.64Zm4.42-6.02c-.24-.12-1.43-.71-1.65-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.59 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"
+                        />
+                      </svg>
+                    )}
+
+                    {channel.icon === "linkedin" && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="currentColor"
+                          d="M5.34 7.5H2.1V21h3.24V7.5ZM3.72 2A1.88 1.88 0 1 0 3.72 5.76 1.88 1.88 0 0 0 3.72 2ZM21.9 13.26c0-4.07-2.17-5.96-5.07-5.96-2.34 0-3.38 1.28-3.96 2.18V7.5H9.63V21h3.24v-6.69c0-1.76.34-3.47 2.52-3.47 2.15 0 2.18 2.01 2.18 3.58V21h3.24l1.09-7.74Z"
+                        />
+                      </svg>
+                    )}
+
+                    {channel.icon === "email" && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          d="M3 5.5h18v13H3zM3.8 6.3 12 13l8.2-6.7"
+                        />
+                      </svg>
+                    )}
+
+                    {channel.icon === "instagram" && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect
+                          x="3"
+                          y="3"
+                          width="18"
+                          height="18"
+                          rx="5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                        <circle
+                          cx="17.5"
+                          cy="6.7"
+                          r="1.1"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    )}
+
+                  </div>
+                </div>
+
+                <div class="cube__face cube__right"></div>
+                <div class="cube__face cube__left"></div>
+                <div class="cube__face cube__top"></div>
+                <div class="cube__face cube__bottom"></div>
+                <div class="cube__face cube__back"></div>
+
+              </div>
+
+            </div>
+
+            <span class="pulse-node"></span>
+
+          </div>
+
+          <div class="channel__content">
+
+            <div>
+              <h3>{channel.name}</h3>
+              <p>{channel.detail}</p>
+            </div>
+
+            <div class="channel__cta">
+              <span>{channel.action}</span>
+              <span class="channel__arrow">↗</span>
+            </div>
+
+          </div>
+
+        </a>
+      );
+    })}
+
+  </div>
+
+  <div class="channels__footer">
+
+    <span class="footer-line"></span>
+
+    <div class="footer-mark">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <span class="footer-line"></span>
+
+  </div>
+
+  <p class="channels__manifesto">
+    SI PUEDE IMAGINARSE,
+    <strong>PUEDE CONSTRUIRSE.</strong>
+  </p>
+
+</section>
+
+<style>
+  .channels {
+    position: relative;
+    width: min(1180px, calc(100% - 44px));
+    margin: 0 auto;
+    padding: 80px 0 110px;
+  }
+
+  .channels__head {
+    margin-bottom: 42px;
+  }
+
+  .channels__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 18px;
+    color: #0cd6ff;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .22em;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #0cd6ff;
+    box-shadow:
+      0 0 6px #0cd6ff,
+      0 0 16px rgba(12,214,255,.8);
+    animation: live 1.8s ease-in-out infinite;
+  }
+
+  .head-line {
+    width: 45px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(12,214,255,.8),
+      transparent
+    );
+  }
+
+  .status {
+    color: #536c80;
+  }
+
+  .channels h2 {
+    margin: 0;
+    max-width: 700px;
+    color: #fff;
+    font-size: clamp(42px, 7vw, 78px);
+    line-height: .92;
+    letter-spacing: -.055em;
+    font-weight: 300;
+  }
+
+  .channels h2 span {
+    display: block;
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .channels__head > p {
+    margin: 22px 0 0;
+    color: #7890a3;
+    font-size: 14px;
+  }
+
+  .channels__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .channel {
+    --accent: #0cd6ff;
+
+    position: relative;
+    min-height: 350px;
+    padding: 22px;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    color: #e8f0f7;
+    text-decoration: none;
+
+    background:
+      linear-gradient(
+        145deg,
+        rgba(14,34,54,.68),
+        rgba(4,14,24,.72)
+      );
+
+    border: 1px solid rgba(120,190,255,.12);
+    border-radius: 5px;
+
+    isolation: isolate;
+
+    transition:
+      transform .35s cubic-bezier(.2,.7,.1,1),
+      border-color .35s ease,
+      background .35s ease;
+  }
+
+  .channel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    opacity: .13;
+
+    background:
+      radial-gradient(
+        circle at 68% 42%,
+        var(--accent),
+        transparent 28%
+      );
+
+    transition: opacity .35s ease;
+  }
+
+  .channel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    opacity: .35;
+
+    background-image:
+      linear-gradient(
+        rgba(120,190,255,.045) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(120,190,255,.045) 1px,
+        transparent 1px
+      );
+
+    background-size: 24px 24px;
+
+    mask-image:
+      linear-gradient(
+        135deg,
+        transparent 5%,
+        black,
+        transparent 90%
+      );
+  }
+
+  .channel:hover,
+  .channel:focus-visible {
+    transform: translateY(-5px);
+    border-color: color-mix(
+      in srgb,
+      var(--accent) 55%,
+      transparent
+    );
+
+    outline: none;
+  }
+
+  .channel:hover::before,
+  .channel:focus-visible::before {
+    opacity: .23;
+  }
+
+  .channel__top {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .channel__number {
+    color: #52697c;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: .16em;
+  }
+
+  .channel__icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--accent);
+
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--accent) 35%,
+        transparent
+      );
+
+    border-radius: 50%;
+
+    background: rgba(3,12,21,.55);
+  }
+
+  .channel__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .channel__visual {
+    position: relative;
+
+    height: 180px;
+
+    display: grid;
+    place-items: center;
+
+    perspective: 700px;
+  }
+
+  .cube-wrap {
+    position: relative;
+
+    width: 82px;
+    height: 82px;
+
+    transform-style: preserve-3d;
+
+    animation:
+      cube-float 4.2s
+      ease-in-out
+      infinite;
+  }
+
+  .cube {
+    position: absolute;
+    inset: 0;
+
+    transform-style: preserve-3d;
+
+    transform:
+      rotateX(-24deg)
+      rotateY(38deg)
+      rotateZ(3deg);
+
+    transition:
+      transform .5s
+      cubic-bezier(.2,.7,.1,1);
+  }
+
+  .channel:hover .cube {
+    transform:
+      rotateX(-18deg)
+      rotateY(58deg)
+      rotateZ(-2deg)
+      scale(1.08);
+  }
+
+  .cube__face {
+    position: absolute;
+
+    width: 82px;
+    height: 82px;
+
+    border:
+      1px solid
+      color-mix(
+        in srgb,
+        var(--accent) 45%,
+        rgba(255,255,255,.2)
+      );
+
+    background:
+      color-mix(
+        in srgb,
+        var(--accent) 35%,
+        #071524
+      );
+
+    box-shadow:
+      inset 0 0 28px
+      rgba(255,255,255,.045);
+  }
+
+  .cube__front {
+    display: grid;
+    place-items: center;
+
+    transform:
+      translateZ(41px);
+
+    background:
+      linear-gradient(
+        145deg,
+        color-mix(
+          in srgb,
+          var(--accent) 60%,
+          #15283a
+        ),
+        color-mix(
+          in srgb,
+          var(--accent) 22%,
+          #071524
+        )
+      );
+  }
+
+  .cube__right {
+    transform:
+      rotateY(90deg)
+      translateZ(41px);
+
+    filter: brightness(.72);
+  }
+
+  .cube__left {
+    transform:
+      rotateY(-90deg)
+      translateZ(41px);
+
+    filter: brightness(.55);
+  }
+
+  .cube__top {
+    transform:
+      rotateX(90deg)
+      translateZ(41px);
+
+    filter: brightness(1.25);
+  }
+
+  .cube__bottom {
+    transform:
+      rotateX(-90deg)
+      translateZ(41px);
+
+    filter: brightness(.48);
+  }
+
+  .cube__back {
+    transform:
+      rotateY(180deg)
+      translateZ(41px);
+
+    filter: brightness(.62);
+  }
+
+  .cube-logo {
+    width: 31px;
+    height: 31px;
+
+    display: grid;
+    place-items: center;
+
+    color: white;
+
+    filter:
+      drop-shadow(
+        0 0 9px
+        color-mix(
+          in srgb,
+          var(--accent) 80%,
+          transparent
+        )
+      );
+  }
+
+  .cube-logo svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .orbit {
+    position: absolute;
+
+    width: 145px;
+    height: 62px;
+
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--accent) 60%,
+        transparent
+      );
+
+    border-radius: 50%;
+
+    opacity: .45;
+
+    transform: rotate(-18deg);
+
+    animation:
+      orbit-pulse 3s
+      ease-in-out
+      infinite;
+  }
+
+  .orbit--two {
+    width: 115px;
+    height: 115px;
+
+    opacity: .16;
+
+    transform:
+      rotate(55deg);
+
+    animation-delay: -1.5s;
+  }
+
+  .pulse-node {
+    position: absolute;
+
+    width: 7px;
+    height: 7px;
+
+    right: calc(50% - 75px);
+    top: 52%;
+
+    border-radius: 50%;
+
+    background: var(--accent);
+
+    box-shadow:
+      0 0 8px var(--accent),
+      0 0 20px var(--accent);
+
+    animation:
+      node 2s
+      ease-in-out
+      infinite;
+  }
+
+  .channel__content {
+    position: relative;
+    z-index: 3;
+
+    margin-top: auto;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 20px;
+  }
+
+  .channel h3 {
+    margin: 0 0 6px;
+
+    color: #fff;
+
+    font-size: 22px;
+
+    letter-spacing: -.02em;
+  }
+
+  .channel__content p {
+    margin: 0;
+
+    color: #6f879a;
+
+    font-size: 11px;
+  }
+
+  .channel__cta {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    color: var(--accent);
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: .13em;
+
+    text-align: right;
+  }
+
+  .channel__arrow {
+    font-size: 20px;
+
+    transition:
+      transform .3s ease;
+  }
+
+  .channel:hover .channel__arrow {
+    transform:
+      translate(4px,-4px);
+  }
+
+  .channels__footer {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    margin-top: 65px;
+  }
+
+  .footer-line {
+    flex: 1;
+    height: 1px;
+
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(12,214,255,.3),
+        transparent
+      );
+  }
+
+  .footer-mark {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+  }
+
+  .footer-mark span {
+    width: 7px;
+    height: 7px;
+
+    transform: rotate(45deg);
+  }
+
+  .footer-mark span:nth-child(1) {
+    background: #0a9ff0;
+  }
+
+  .footer-mark span:nth-child(2) {
+    background: #eef3f7;
+  }
+
+  .footer-mark span:nth-child(3) {
+    background: #93cf2b;
+  }
+
+  .channels__manifesto {
+    margin:
+      25px
+      auto
+      0;
+
+    color: #71879a;
+
+    font-size: 10px;
+    letter-spacing: .15em;
+
+    text-align: center;
+  }
+
+  .channels__manifesto strong {
+    color: #e8f0f7;
+  }
+
+  @keyframes cube-float {
+    0%,
+    100% {
+      transform: translateY(4px);
+    }
+
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes orbit-pulse {
+    0%,
+    100% {
+      opacity: .18;
+    }
+
+    50% {
+      opacity: .55;
+    }
+  }
+
+  @keyframes node {
+    0%,
+    100% {
+      opacity: .4;
+      transform: scale(.7);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes live {
+    0%,
+    100% {
+      opacity: .45;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 700px) {
+
+    .channels {
+      width:
+        min(
+          calc(100% - 28px),
+          520px
+        );
+
+      padding:
+        60px
+        0
+        85px;
+    }
+
+    .channels__grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .channel {
+      min-height: 315px;
+      padding: 19px;
+    }
+
+    .channel__visual {
+      height: 155px;
+    }
+
+    .cube-wrap,
+    .cube__face {
+      width: 72px;
+      height: 72px;
+    }
+
+    .cube__front {
+      transform:
+        translateZ(36px);
+    }
+
+    .cube__right {
+      transform:
+        rotateY(90deg)
+        translateZ(36px);
+    }
+
+    .cube__top {
+      transform:
+        rotateX(90deg)
+        translateZ(36px);
+    }
+
+    .cube__left {
+      transform:
+        rotateY(-90deg)
+        translateZ(36px);
+    }
+
+    .cube__bottom {
+      transform:
+        rotateX(-90deg)
+        translateZ(36px);
+    }
+
+    .cube__back {
+      transform:
+        rotateY(180deg)
+        translateZ(36px);
+    }
+
+    .channel__cta span:first-child {
+      display: none;
+    }
+
+    .channels h2 {
+      font-size:
+        clamp(
+          42px,
+          13vw,
+          62px
+        );
+    }
+  }
+
+  @media (
+    prefers-reduced-motion:
+    reduce
+  ) {
+
+    .cube-wrap,
+    .orbit,
+    .pulse-node,
+    .live-dot {
+      animation: none;
+    }
+  }
+</style>
+

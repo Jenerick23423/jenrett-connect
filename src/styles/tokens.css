@@ -1,0 +1,70 @@
+/*
+ * Tokens de diseño JENRETT — derivados del logo oficial.
+ * Fondo noche (#030c15), cubo azul, cubo blanco, cubo verde y conector cian.
+ */
+:root {
+  /* Marca */
+  --jn-night: #030c15;      /* fondo del logo */
+  --jn-blue: #05b5fb;       /* cubo azul, cara superior */
+  --jn-blue-deep: #0074c2;  /* cubo azul, sombra */
+  --jn-cyan: #0cd6ff;       /* conector */
+  --jn-green: #a5da2e;      /* cubo verde, cara superior */
+  --jn-green-mid: #7dbe29;
+  --jn-green-deep: #579c28;
+  --jn-white: #ffffff;      /* cubo blanco */
+  --jn-silver: #e0e0e0;
+
+  /* Roles */
+  --brand-ink: var(--jn-night);
+  --brand-accent: var(--jn-cyan);
+  --brand-action: var(--jn-green);
+
+  /* Superficies (tema oscuro por defecto, igual que el logo) */
+  --c-bg: #061220;
+  --c-surface: #0a1a2b;
+  --c-surface-2: #0e2236;
+  --c-text: #e8f0f7;
+  --c-muted: #8fa5b9;
+  --c-line: rgba(120, 190, 255, 0.12);
+  --c-line-strong: rgba(120, 190, 255, 0.24);
+
+  --c-dark-bg: var(--jn-night);
+  --c-dark-surface: #071524;
+  --c-dark-text: #e8f0f7;
+  --c-dark-muted: #8399ad;
+  --c-dark-line: rgba(120, 190, 255, 0.1);
+
+  /* Tipografía: Archivo ancho dialoga con el logotipo geométrico de JENRETT */
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: clamp(1.125rem, 1rem + 0.4vw, 1.3rem);
+  --fs-xl: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  --fs-2xl: clamp(1.9rem, 1.3rem + 2.2vw, 3rem);
+  --fs-3xl: clamp(2.5rem, 1.4rem + 4.4vw, 5.25rem);
+
+  /* Espaciado y retícula */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: clamp(4rem, 3rem + 5vw, 7.5rem);
+
+  --container: 1240px;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --header-h: 76px;
+
+  /* Forma y movimiento */
+  --radius: 4px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur: 450ms;
+  --glow-cyan: 0 0 24px rgba(12, 214, 255, 0.35);
+}

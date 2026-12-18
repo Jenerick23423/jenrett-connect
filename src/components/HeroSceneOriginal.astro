@@ -1,0 +1,580 @@
+---
+/**
+ * Escena 3D de portada (three.js):
+ *  - Los tres cubos del logo JENRETT (bordes redondeados, luz y reflejos suaves),
+ *    unidos por el conector cian con pulsos de luz.
+ *  - Nube de puntos de un rajo minero con barrido de escaneo láser.
+ *  - SELECTOR RÁPIDO: cada cubo es un pilar. Al tocarlo (o su etiqueta) se abre
+ *    un panel con sus servicios. Funciona con mouse, dedo y teclado.
+ * Reacciona al mouse, se pausa fuera de pantalla y respeta prefers-reduced-motion.
+ */
+import { areaList } from '@/config/areas';
+import { getServices, serviceHref, lineNo } from '@/lib/services';
+import Arrow from './Arrow.astro';
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+
+// Pilares ordenados según el índice de su cubo en la escena (0 azul, 1 blanco, 2 verde)
+const pillars = (await Promise.all(areaList.map(async (a) => ({ area: a, lines: await getServices(a.slug) }))))
+  .sort((a, b) => a.area.cubeIndex - b.area.cubeIndex);
+---
+<div class:list={['hero-scene', className]} data-hero-scene>
+  <canvas aria-hidden="true"></canvas>
+  <img class="hero-scene__fallback" src="/brand/jenrett-icon.png" alt="" width="138" height="218" />
+
+  <!-- Etiquetas que siguen a cada cubo -->
+  <div class="cube-labels">
+    {pillars.map(({ area, lines }) => (
+      <button
+        class="cube-label" data-cube-label={area.cubeIndex} style={`--area:${area.color}`}
+        aria-controls="cube-panel" aria-expanded="false"
+      >
+        <span class="cube-label__dot" aria-hidden="true"></span>
+        <span class="cube-label__name">{area.title}</span>
+        <span class="cube-label__count">{lines.length} servicios</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Panel con los servicios del pilar elegido -->
+  <aside class="cube-panel" id="cube-panel" aria-label="Servicios por pilar" data-cube-panel hidden>
+    <div class="cube-panel__tabs" role="tablist">
+      {pillars.map(({ area }) => (
+        <button role="tab" class="cube-panel__tab" data-cube-tab={area.cubeIndex} style={`--area:${area.color}`}>{area.title}</button>
+      ))}
+      <button class="cube-panel__close" data-cube-close aria-label="Cerrar">×</button>
+    </div>
+    {pillars.map(({ area, lines }) => (
+      <div class="cube-panel__body" data-cube-body={area.cubeIndex} style={`--area:${area.color}`} hidden>
+        <p class="cube-panel__verb">{area.verb}</p>
+        <ul>
+          {lines.map((s) => (
+            <li>
+              <a href={serviceHref(s)}>
+                <span class="cube-panel__n">{lineNo(s)}</span>
+                <span>{s.data.title}</span>
+                <Arrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="cube-panel__foot">
+          <a href={`/${area.slug}`}>Ver {area.title.toLowerCase()} completo</a>
+          <a href={`/contacto?servicio=${encodeURIComponent(area.title)}`} class="cube-panel__quote">Cotizar</a>
+        </div>
+      </div>
+    ))}
+  </aside>
+</div>
+
+<style>
+  .hero-scene { position: relative; width: 100%; height: 100%; }
+  .hero-scene canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s var(--ease); }
+  .hero-scene.is-ready canvas { opacity: 1; }
+  .hero-scene.is-hovering canvas { cursor: pointer; }
+  .hero-scene__fallback {
+    position: absolute; right: 18%; top: 50%; transform: translateY(-50%);
+    width: 120px; height: auto; opacity: 0; transition: opacity 0.6s;
+  }
+  .hero-scene.is-fallback .hero-scene__fallback { opacity: 1; }
+
+  /* Etiquetas: se posicionan cada cuadro sobre su cubo */
+  .cube-labels { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .cube-label {
+    position: absolute; left: 0; top: 0; pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.6rem; border-radius: 999px; cursor: pointer;
+    background: rgba(3, 12, 21, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid color-mix(in srgb, var(--area) 45%, transparent);
+    font-size: 0.8rem; white-space: nowrap; color: var(--c-text);
+    opacity: 0; transition: opacity 600ms var(--ease), background 250ms, border-color 250ms, box-shadow 250ms;
+    will-change: transform;
+  }
+  .hero-scene.is-ready .cube-label { opacity: 1; }
+  .cube-label:hover, .cube-label:focus-visible, .cube-label.is-hot, .cube-label[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--area) 16%, rgba(3, 12, 21, 0.9));
+    border-color: var(--area); box-shadow: 0 0 22px color-mix(in srgb, var(--area) 40%, transparent);
+  }
+  .cube-label__dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--area); box-shadow: 0 0 10px var(--area); }
+  .cube-label__dot::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--area); animation: ping 2.2s infinite; }
+  .hero-scene.was-used .cube-label__dot::after { animation: none; opacity: 0; }
+  @keyframes ping { 0% { transform: scale(0.6); opacity: 0.9; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
+  .cube-label__name { font-family: var(--font-display); font-weight: 650; font-stretch: 110%; color: var(--area); }
+  .cube-label__count { font-family: var(--font-mono); font-size: 0.66rem; color: var(--c-muted); letter-spacing: 0.04em; }
+  .hero-scene.panel-open .cube-label { opacity: 0; pointer-events: none; }
+
+  /* Panel de servicios */
+  .cube-panel {
+    position: absolute; z-index: 6; right: max(1.25rem, calc((100% - var(--container)) / 2));
+    top: 50%; transform: translateY(-46%); width: min(360px, calc(100% - 2.5rem));
+    border-radius: 14px; overflow: hidden;
+    background: rgba(5, 15, 27, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--c-line-strong); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    animation: panel-in 450ms var(--ease);
+  }
+  @keyframes panel-in { from { opacity: 0; transform: translate(16px, -46%); } }
+  .cube-panel__tabs { display: flex; gap: 0.25rem; padding: 0.5rem; border-bottom: 1px solid var(--c-line); }
+  .cube-panel__tab {
+    flex: 1; padding: 0.55rem 0.4rem; border-radius: 8px; border: 0; cursor: pointer; background: transparent;
+    font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; color: var(--c-muted);
+    transition: background 250ms, color 250ms;
+  }
+  .cube-panel__tab:hover { color: var(--c-text); }
+  .cube-panel__tab[aria-selected='true'] { color: var(--area); background: color-mix(in srgb, var(--area) 12%, transparent); }
+  .cube-panel__close { width: 2.2rem; border: 0; background: none; color: var(--c-muted); font-size: 1.3rem; cursor: pointer; }
+  .cube-panel__close:hover { color: var(--c-text); }
+  .cube-panel__body { padding: 1rem 1.1rem 1.1rem; border-top: 2px solid var(--area); margin-top: -1px; }
+  .cube-panel__verb { font-size: var(--fs-xs); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--area); margin-bottom: 0.5rem; }
+  .cube-panel ul { list-style: none; padding: 0; }
+  .cube-panel li a {
+    display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.4rem; align-items: center;
+    padding: 0.8rem 0.6rem; border-radius: 8px; font-size: var(--fs-sm);
+    transition: background 200ms, color 200ms;
+  }
+  .cube-panel li a:hover, .cube-panel li a:focus-visible { background: color-mix(in srgb, var(--area) 10%, transparent); color: var(--area); }
+  .cube-panel__n { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--area); }
+  .cube-panel li a :global(svg) { opacity: 0.4; transition: transform 300ms var(--ease), opacity 200ms; }
+  .cube-panel li a:hover :global(svg) { opacity: 1; transform: translateX(3px); }
+  .cube-panel__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.6rem; padding-top: 0.8rem; border-top: 1px solid var(--c-line); font-size: var(--fs-xs); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cube-panel__foot a:first-child { color: var(--c-muted); }
+  .cube-panel__foot a:first-child:hover { color: var(--c-text); }
+  .cube-panel__quote { padding: 0.45rem 0.9rem; border-radius: 6px; background: var(--jn-green); color: var(--jn-night); }
+
+  @media (max-width: 760px) {
+    .cube-label { font-size: 0.72rem; padding: 0.35rem 0.6rem 0.35rem 0.5rem; }
+    .cube-label__count { display: none; }
+    .cube-panel { top: auto; bottom: 0.75rem; right: 0.75rem; left: 0.75rem; width: auto; transform: none; animation: panel-up 400ms var(--ease); }
+    @keyframes panel-up { from { opacity: 0; transform: translateY(16px); } }
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+  /** Color base de cada cubo (la luz genera la cara clara y las caras en sombra, como en el logo). */
+  const BRAND = {
+    blue: '#0a9ff0',
+    white: '#eef3f7',
+    green: '#93cf2b',
+    cyan: '#0cd6ff',
+  };
+
+  /** Textura de brillo radial para nodos y pulsos. */
+  function glowTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.18, 'rgba(120,235,255,0.9)');
+    grd.addColorStop(0.45, 'rgba(12,214,255,0.25)');
+    grd.addColorStop(1, 'rgba(12,214,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /** Halo de color detrás de cada cubo. */
+  function haloTexture(color: string) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const col = new THREE.Color(color);
+    const rgb = `${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)}`;
+    grd.addColorStop(0, `rgba(${rgb},0.55)`);
+    grd.addColorStop(0.5, `rgba(${rgb},0.12)`);
+    grd.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /** Cubo con bordes redondeados, acabado satinado y halo de su color. */
+  function makeCube(color: string, size: number) {
+    const base = new THREE.Color(color);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: base,
+      roughness: 0.34,
+      metalness: 0.05,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.22,
+      emissive: base.clone().multiplyScalar(0.12),
+      envMapIntensity: 0.85,
+    });
+    const mesh = new THREE.Mesh(new RoundedBoxGeometry(size, size, size, 6, size * 0.11), mat);
+    // Vista isométrica: se ven la cara superior y dos laterales
+    mesh.rotation.set(Math.atan(1 / Math.SQRT2), Math.PI / 4, 0);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haloTexture(color), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.35,
+    }));
+    halo.scale.setScalar(size * 3.2);
+    halo.position.z = -0.4;
+    const holder = new THREE.Group();
+    holder.add(halo, mesh);
+    return {
+      holder, mesh, mat, halo,
+      baseColor: base.clone(), baseEmissive: mat.emissive.clone(),
+      glow: 1, lift: 0,
+    };
+  }
+
+  /** Nube de puntos de un rajo abierto con bancos escalonados. */
+  function makePit(count: number) {
+    const pos = new Float32Array(count * 3);
+    const elev = new Float32Array(count);
+    const benches = 7, r0 = 0.42, step = 0.34, h = 0.24, wall = 0.12;
+    const rMax = r0 + benches * step + 0.9;
+    const heightAt = (r: number) => {
+      if (r < r0) return -benches * h;
+      const k = (r - r0) / step;
+      if (k >= benches) return 0;
+      const kb = Math.floor(k), f = k - kb;
+      // talud (pared) al inicio de cada banco, luego berma plana
+      return -benches * h + (kb + Math.min(1, f / (wall / step))) * h;
+    };
+    const ex = 1.35; // rajo elíptico
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      let r: number;
+      if (i % 5 < 2) {
+        // 40 % de los puntos marcan las crestas de los bancos (líneas nítidas del escaneo)
+        const k = Math.floor(Math.random() * (benches + 1));
+        r = r0 + k * step + wall + (Math.random() - 0.5) * 0.015;
+      } else {
+        r = Math.sqrt(Math.random()) * rMax;
+      }
+      const y = heightAt(r) + (Math.random() - 0.5) * 0.015;
+      pos[i * 3] = Math.cos(a) * r * ex;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+      elev[i] = Math.min(1, Math.max(0, (y + benches * h) / (benches * h)));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aElev', new THREE.BufferAttribute(elev, 1));
+
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixel: { value: Math.min(window.devicePixelRatio, 2) },
+        uLow: { value: new THREE.Color('#0074c2') },
+        uMid: { value: new THREE.Color('#0cd6ff') },
+        uHigh: { value: new THREE.Color('#a5da2e') },
+        uRim: { value: rMax * ex },
+      },
+      vertexShader: /* glsl */ `
+        attribute float aElev;
+        uniform float uTime; uniform float uPixel; uniform float uRim;
+        varying float vElev; varying float vScan; varying float vFade;
+        void main() {
+          vElev = aElev;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uPixel * (1.4 + 9.0 / -mv.z);
+          float sweep = mod(uTime * 0.32, 10.0) - 5.0;
+          vScan = smoothstep(0.18, 0.0, abs(position.x - sweep));
+          vFade = 1.0 - smoothstep(uRim * 0.6, uRim, length(position.xz));
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uHigh;
+        varying float vElev; varying float vScan; varying float vFade;
+        void main() {
+          vec2 c = gl_PointCoord - 0.5;
+          if (dot(c, c) > 0.25) discard;
+          vec3 col = vElev < 0.55 ? mix(uLow, uMid, vElev / 0.55) : mix(uMid, uHigh, (vElev - 0.55) / 0.45);
+          col = mix(col, vec3(1.0), vScan * 0.85);
+          float a = (0.42 + vScan * 0.9) * vFade;
+          gl_FragColor = vec4(col * a, a);
+        }`,
+    });
+    return { points: new THREE.Points(geo, mat), mat };
+  }
+
+  function init(root: HTMLElement) {
+    const canvas = root.querySelector('canvas')!;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      root.classList.add('is-fallback');
+      return;
+    }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NeutralToneMapping; // conserva los colores de marca
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x030c15, 9, 20);
+    // Reflejos suaves de estudio para el acabado de los cubos
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    // Luces: principal desde arriba a la izquierda (cara superior clara, como en el logo) y contraluz cian
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    key.position.set(-2.5, 6, 3.5);
+    const fill = new THREE.HemisphereLight(0xdff4ff, 0x030c15, 0.7);
+    const rim = new THREE.DirectionalLight(BRAND.cyan, 2.2);
+    rim.position.set(3, 1.5, -4);
+    scene.add(key, fill, rim);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+    camera.position.set(0, 1.4, 10);
+
+    // ---- Rajo (nube de puntos)
+    const mobile = window.matchMedia('(max-width: 760px)').matches;
+    const pit = makePit(mobile ? 14000 : 30000);
+    pit.points.position.set(0, -1.55, -1.6);
+    pit.points.rotation.x = 0.55;
+    scene.add(pit.points);
+
+    // ---- Cubos del logo
+    const logo = new THREE.Group();
+    scene.add(logo);
+    const size = 0.86;
+    const cubes = [
+      { ...makeCube(BRAND.blue, size), base: new THREE.Vector3(0.42, 1.2, 0), phase: 0, labelOffset: new THREE.Vector3(0.8, 0.55, 0), side: 'right' },
+      { ...makeCube(BRAND.white, size), base: new THREE.Vector3(-0.42, 0, 0), phase: 2.1, labelOffset: new THREE.Vector3(-0.95, 0.15, 0), side: 'left' },
+      { ...makeCube(BRAND.green, size), base: new THREE.Vector3(0.42, -1.2, 0), phase: 4.2, labelOffset: new THREE.Vector3(0.95, -0.2, 0), side: 'right' },
+    ];
+    cubes.forEach((c) => { c.holder.position.copy(c.base); logo.add(c.holder); });
+
+    // ---- Nodos del conector (anclados a las caras de los cubos, como en el logo)
+    const glow = glowTexture();
+    const nodeMat = new THREE.SpriteMaterial({ map: glow, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false });
+    const anchors = [
+      { cube: 0, local: new THREE.Vector3(0.36, -0.08, 0.36) },
+      { cube: 1, local: new THREE.Vector3(0.38, 0.1, -0.1) },
+      { cube: 1, local: new THREE.Vector3(-0.38, -0.12, 0.3) },
+      { cube: 2, local: new THREE.Vector3(-0.38, -0.1, 0.34) },
+    ];
+    const nodeSprites = anchors.map(() => {
+      const s = new THREE.Sprite(nodeMat);
+      s.scale.setScalar(0.34);
+      logo.add(s);
+      return s;
+    });
+    const nodeCores = anchors.map(() => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), new THREE.MeshBasicMaterial({ color: BRAND.cyan, toneMapped: false }));
+      logo.add(m);
+      return m;
+    });
+
+    const tubeMat = new THREE.MeshBasicMaterial({ color: BRAND.cyan, toneMapped: false });
+    const tubes = [new THREE.Mesh(new THREE.BufferGeometry(), tubeMat), new THREE.Mesh(new THREE.BufferGeometry(), tubeMat)];
+    tubes.forEach((t) => logo.add(t));
+    const curves: THREE.CatmullRomCurve3[] = [];
+
+    // ---- Pulsos viajando por el conector
+    const pulseMat = new THREE.SpriteMaterial({ map: glow, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false });
+    const pulses = Array.from({ length: 4 }, (_, i) => {
+      const s = new THREE.Sprite(pulseMat);
+      s.scale.setScalar(0.28);
+      logo.add(s);
+      return { sprite: s, curve: i % 2, offset: i * 0.5 + (i % 2) * 0.25, speed: 0.12 };
+    });
+
+    const tmp = new THREE.Vector3();
+    const anchorPos = (i: number, out: THREE.Vector3) => {
+      const a = anchors[i];
+      const cube = cubes[a.cube];
+      cube.holder.updateMatrix();
+      return out.copy(a.local).applyMatrix4(cube.holder.matrix);
+    };
+
+    function rebuildConnectors() {
+      const p0 = anchorPos(0, new THREE.Vector3()), p1 = anchorPos(1, new THREE.Vector3());
+      const p2 = anchorPos(2, new THREE.Vector3()), p3 = anchorPos(3, new THREE.Vector3());
+      curves[0] = new THREE.CatmullRomCurve3([
+        p0, p0.clone().add(new THREE.Vector3(0.45, -0.1, 0.1)),
+        p1.clone().add(new THREE.Vector3(0.55, 0.25, 0.1)), p1,
+      ]);
+      curves[1] = new THREE.CatmullRomCurve3([
+        p2, p2.clone().add(new THREE.Vector3(-0.5, -0.25, 0.05)),
+        p3.clone().add(new THREE.Vector3(-0.55, 0.2, 0.05)), p3,
+      ]);
+      curves.forEach((c, i) => {
+        tubes[i].geometry.dispose();
+        tubes[i].geometry = new THREE.TubeGeometry(c, 48, 0.022, 8, false);
+      });
+      [p0, p1, p2, p3].forEach((p, i) => { nodeSprites[i].position.copy(p); nodeCores[i].position.copy(p); });
+    }
+
+    // ---- Tamaño y encuadre responsivo
+    let narrow = false, baseX = 0, baseScale = 0.8;
+    const layout = () => {
+      const w = root.clientWidth, h = root.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      narrow = w < 760;
+      baseX = narrow ? 0 : Math.min(2.7, camera.aspect * 1.18);
+      logo.position.set(baseX, narrow ? 0.8 : 0.45, 0);
+      baseScale = narrow ? 0.58 : 0.8;
+      logo.scale.setScalar(baseScale);
+      pit.points.position.x = narrow ? 0 : baseX;
+    };
+    layout();
+    new ResizeObserver(layout).observe(root);
+
+    // ---- Interacción con el puntero (paralaje)
+    let px = 0, py = 0, tx = 0, ty = 0;
+    window.addEventListener('pointermove', (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    // ---- Selector: foco externo (puertas/pilares), cubo bajo el puntero y cubo elegido
+    let focus = -1, hovered = -1, selected = -1;
+    const labels = [...root.querySelectorAll<HTMLButtonElement>('[data-cube-label]')];
+    const panel = root.querySelector<HTMLElement>('[data-cube-panel]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-cube-tab]')];
+    const bodies = [...root.querySelectorAll<HTMLElement>('[data-cube-body]')];
+    const labelFor = (i: number) => labels.find((l) => Number(l.dataset.cubeLabel) === i);
+    const redraw = () => { if (reduce) frame(); };
+
+    const select = (i: number) => {
+      selected = i;
+      root.classList.add('was-used');
+      root.classList.toggle('panel-open', i >= 0);
+      panel.hidden = i < 0;
+      labels.forEach((l) => l.setAttribute('aria-expanded', String(Number(l.dataset.cubeLabel) === i)));
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(Number(t.dataset.cubeTab) === i)));
+      bodies.forEach((b) => (b.hidden = Number(b.dataset.cubeBody) !== i));
+      redraw();
+    };
+    const setHover = (i: number) => {
+      hovered = i;
+      root.classList.toggle('is-hovering', i >= 0);
+      labels.forEach((l) => l.classList.toggle('is-hot', Number(l.dataset.cubeLabel) === i));
+      redraw();
+    };
+
+    labels.forEach((l) => {
+      const i = Number(l.dataset.cubeLabel);
+      l.addEventListener('click', () => select(selected === i ? -1 : i));
+      l.addEventListener('mouseenter', () => setHover(i));
+      l.addEventListener('mouseleave', () => setHover(-1));
+      l.addEventListener('focus', () => setHover(i));
+      l.addEventListener('blur', () => setHover(-1));
+    });
+    tabs.forEach((t) => t.addEventListener('click', () => select(Number(t.dataset.cubeTab))));
+    root.querySelector('[data-cube-close]')?.addEventListener('click', () => { const i = selected; select(-1); labelFor(i)?.focus(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && selected >= 0) { const i = selected; select(-1); labelFor(i)?.focus(); }
+    });
+
+    // Raycast sobre los cubos del canvas
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const pick = (e: PointerEvent | MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObjects(cubes.map((c) => c.mesh), false)[0];
+      return hit ? cubes.findIndex((c) => c.mesh === hit.object) : -1;
+    };
+    canvas.addEventListener('pointermove', (e) => { const i = pick(e); if (i !== hovered) setHover(i); });
+    canvas.addEventListener('pointerleave', () => setHover(-1));
+    canvas.addEventListener('click', (e) => { const i = pick(e); select(i >= 0 && i !== selected ? i : -1); });
+
+    window.addEventListener('jenrett:pillar', (e) => {
+      focus = (e as CustomEvent<number>).detail;
+      redraw();
+    });
+
+    const timer = new THREE.Timer();
+    let running = true, raf = 0, shift = 0;
+    const world = new THREE.Vector3();
+
+    function frame() {
+      timer.update();
+      const t = reduce ? 1.5 : timer.getElapsed();
+      px += (tx - px) * 0.018; py += (ty - py) * 0.018;
+      const active = selected >= 0 ? selected : hovered >= 0 ? hovered : focus;
+      const k = reduce ? 1 : 0.045;
+
+      // Con el panel abierto en escritorio, los cubos se corren a la izquierda para dejarle espacio
+      const open = selected >= 0 && !narrow;
+      shift += ((open ? -1.2 : 0) - shift) * k;
+      logo.position.x = baseX + shift;
+      logo.scale.setScalar(baseScale * (1 - (shift / -1.2) * 0.35));
+
+      cubes.forEach((c, i) => {
+        const targetGlow = active < 0 || active === i ? 1 : 0.32;
+        const targetLift = active === i ? 1 : 0;
+        c.glow += (targetGlow - c.glow) * k;
+        c.lift += (targetLift - c.lift) * k;
+        c.mat.color.copy(c.baseColor).multiplyScalar(c.glow);
+        c.mat.emissive.copy(c.baseEmissive).multiplyScalar(c.glow + c.lift * 1.6);
+        (c.halo.material as THREE.SpriteMaterial).opacity = (0.22 + c.lift * 0.6) * c.glow;
+        c.holder.scale.setScalar(1 + c.lift * 0.14);
+        c.holder.position.set(
+          c.base.x + Math.sin(t * 0.22 + c.phase) * 0.025,
+          c.base.y + Math.sin(t * 0.35 + c.phase) * 0.07,
+          c.base.z + Math.cos(t * 0.28 + c.phase) * 0.04 + c.lift * 0.5,
+        );
+        c.mesh.rotation.y = Math.PI / 4 + Math.sin(t * 0.18 + c.phase) * 0.12;
+        c.mesh.rotation.x = Math.atan(1 / Math.SQRT2) + Math.cos(t * 0.15 + c.phase) * 0.03;
+      });
+      rebuildConnectors();
+
+      pulses.forEach((p) => {
+        const u = (t * p.speed + p.offset) % 1;
+        curves[p.curve].getPointAt(u, tmp);
+        p.sprite.position.copy(tmp);
+        p.sprite.material.opacity = Math.sin(u * Math.PI);
+      });
+      nodeSprites.forEach((s, i) => s.scale.setScalar(0.3 + Math.sin(t * 0.8 + i) * 0.035));
+
+      logo.rotation.y = px * 0.14 + Math.sin(t * 0.1) * 0.07;
+      logo.rotation.x = py * 0.06;
+      pit.points.rotation.y = t * 0.012 + px * 0.03;
+      pit.mat.uniforms.uTime.value = t;
+      camera.position.y = 1.4 - py * 0.1;
+      camera.lookAt(0, 0, 0);
+      logo.updateMatrixWorld();
+
+      // Etiquetas: proyectar a pantalla un punto al costado de cada cubo
+      const w = root.clientWidth, h = root.clientHeight;
+      cubes.forEach((c, i) => {
+        const label = labelFor(i);
+        if (!label) return;
+        world.copy(c.holder.position).add(c.labelOffset).applyMatrix4(logo.matrixWorld).project(camera);
+        const lw = label.offsetWidth, lh = label.offsetHeight, m = 12;
+        let x = (world.x + 1) / 2 * w, y = (1 - world.y) / 2 * h;
+        if (c.side === 'left') x -= lw;
+        // Mantener la etiqueta siempre dentro de la escena
+        x = Math.min(Math.max(x, m), w - lw - m);
+        y = Math.min(Math.max(y - lh / 2, m), h - lh - m);
+        label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      });
+
+      renderer.render(scene, camera);
+      if (running && !reduce) raf = requestAnimationFrame(frame);
+    }
+
+    const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+    frame();
+    requestAnimationFrame(() => root.classList.add('is-ready'));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-hero-scene]').forEach(init);
+</script>
