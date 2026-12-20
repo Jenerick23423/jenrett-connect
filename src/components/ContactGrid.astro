@@ -1,49 +1,59 @@
-﻿---
+---
 import { contacts } from "../config/contacts";
 
 const channels = [
   {
     key: "whatsapp",
-    number: "01",
     name: "WhatsApp",
-    detail: "+56 9 8639 7333",
+    detail: "Respuesta el mismo día",
     action: "INICIAR CONVERSACIÓN",
     color: "#93cf2b",
-    icon: "whatsapp"
+    icon: "whatsapp",
+    featured: true
+  },
+  {
+    key: "website",
+    name: "Sitio web",
+    detail: "www.jenrett.com",
+    action: "VISITAR SITIO",
+    color: "#05b5fb",
+    icon: "web"
+  },
+  {
+    key: "instagram",
+    name: "Instagram",
+    detail: "@jenrett.soluciones",
+    action: "VER INSTAGRAM",
+    color: "#0cd6ff",
+    icon: "instagram"
   },
   {
     key: "linkedin",
-    number: "02",
     name: "LinkedIn",
-    detail: "JENRETT",
+    detail: "JENRETT SpA",
     action: "CONECTAR",
-    color: "#0a9ff0",
+    color: "#4f8dff",
     icon: "linkedin"
   },
   {
     key: "email",
-    number: "03",
     name: "Correo",
     detail: "contacto@jenrett.com",
     action: "ENVIAR CORREO",
     color: "#eef3f7",
     icon: "email"
-  },
-  {
-    key: "instagram",
-    number: "04",
-    name: "Instagram",
-    detail: "@jenrettchile_",
-    action: "VER INSTAGRAM",
-    color: "#0cd6ff",
-    icon: "instagram"
   }
 ];
 
-const enabledChannels = channels.filter((channel) => {
-  const contact = contacts[channel.key as keyof typeof contacts];
-  return contact?.enabled;
-});
+const enabledChannels = channels
+  .filter((channel) => {
+    const contact = contacts[channel.key as keyof typeof contacts];
+    return contact?.enabled;
+  })
+  .map((channel, i) => ({ ...channel, number: String(i + 1).padStart(2, "0") }));
+
+const webIcon =
+  "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9m0-18C9.5 5.4 8.2 8.4 8.2 12s1.3 6.6 3.8 9M3.6 9h16.8M3.6 15h16.8";
 ---
 
 <section class="channels" id="contacto">
@@ -63,7 +73,7 @@ const enabledChannels = channels.filter((channel) => {
     </h2>
 
     <p>
-      Elige un canal. Nosotros nos encargamos del resto.
+      Elige un canal. Te respondemos el mismo día.
     </p>
 
   </div>
@@ -76,7 +86,7 @@ const enabledChannels = channels.filter((channel) => {
 
       return (
         <a
-          class="channel"
+          class:list={["channel", { "channel--featured": channel.featured }]}
           href={contact.href}
           target={channel.key === "email" ? undefined : "_blank"}
           rel={channel.key === "email" ? undefined : "noopener noreferrer"}
@@ -118,6 +128,12 @@ const enabledChannels = channels.filter((channel) => {
                     stroke-width="1.6"
                     d="M3 5.5h18v13H3zM3.8 6.3 12 13l8.2-6.7"
                   />
+                </svg>
+              )}
+
+              {channel.icon === "web" && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d={webIcon} />
                 </svg>
               )}
 
@@ -192,6 +208,12 @@ const enabledChannels = channels.filter((channel) => {
                           stroke-width="1.7"
                           d="M3 5.5h18v13H3zM3.8 6.3 12 13l8.2-6.7"
                         />
+                      </svg>
+                    )}
+
+                    {channel.icon === "web" && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d={webIcon} />
                       </svg>
                     )}
 
@@ -276,8 +298,7 @@ const enabledChannels = channels.filter((channel) => {
   </div>
 
   <p class="channels__manifesto">
-    SI PUEDE IMAGINARSE,
-    <strong>PUEDE CONSTRUIRSE.</strong>
+    SI PUEDE IMAGINARSE,{" "}<strong>PUEDE CONSTRUIRSE.</strong>
   </p>
 
 </section>
@@ -287,7 +308,7 @@ const enabledChannels = channels.filter((channel) => {
     position: relative;
     width: min(1180px, calc(100% - 44px));
     margin: 0 auto;
-    padding: 80px 0 110px;
+    padding: 40px 0 90px;
   }
 
   .channels__head {
@@ -356,8 +377,33 @@ const enabledChannels = channels.filter((channel) => {
 
   .channels__grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+  }
+
+  .channel--featured {
+    grid-column: span 2;
+    border-color: rgba(147,207,43,.32);
+  }
+
+  .channel--featured::before {
+    opacity: .2;
+  }
+
+  .channel--featured .channel__cta {
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #071305;
+  }
+
+  .channel--featured .channel__cta span {
+    color: #071305 !important;
+  }
+
+  @media (max-width: 1000px) and (min-width: 701px) {
+    .channels__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .channel--featured { grid-column: 1 / -1; }
   }
 
   .channel {
@@ -903,77 +949,117 @@ const enabledChannels = channels.filter((channel) => {
         );
 
       padding:
-        60px
+        18px
         0
-        85px;
+        60px;
+    }
+
+    .channels__head {
+      margin-bottom: 22px;
     }
 
     .channels__grid {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .channel {
-      min-height: 315px;
-      padding: 19px;
+    .channel,
+    .channel--featured {
+      grid-column: auto;
+      min-height: 0;
+      padding: 10px 14px 10px 8px;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      border-radius: 14px;
+    }
+
+    .channel--featured {
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+
+    .channel:hover,
+    .channel:focus-visible {
+      transform: translateY(-2px);
+    }
+
+    .channel:active {
+      transform: scale(.985);
+    }
+
+    .channel::before {
+      background: radial-gradient(circle at 12% 50%, var(--accent), transparent 38%);
+    }
+
+    .channel__top,
+    .orbit,
+    .pulse-node {
+      display: none;
     }
 
     .channel__visual {
-      height: 155px;
-    }
-
-    .cube-wrap,
-    .cube__face {
+      flex: none;
       width: 72px;
-      height: 72px;
+      height: 64px;
     }
 
-    .cube__front {
-      transform:
-        translateZ(36px);
+    .cube-wrap {
+      zoom: .62;
     }
 
-    .cube__right {
-      transform:
-        rotateY(90deg)
-        translateZ(36px);
+    .channel__content {
+      flex: 1;
+      min-width: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      align-items: center !important;
     }
 
-    .cube__top {
-      transform:
-        rotateX(90deg)
-        translateZ(36px);
+    .channel__content h3 {
+      font-size: 18px !important;
+      margin: 0 !important;
     }
 
-    .cube__left {
-      transform:
-        rotateY(-90deg)
-        translateZ(36px);
+    .channel__content p {
+      font-size: 12.5px !important;
+      margin: 3px 0 0 !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .cube__bottom {
-      transform:
-        rotateX(-90deg)
-        translateZ(36px);
-    }
-
-    .cube__back {
-      transform:
-        rotateY(180deg)
-        translateZ(36px);
+    .channel--featured .channel__content h3 {
+      font-size: 21px !important;
     }
 
     .channel__cta span:first-child {
       display: none;
     }
 
+    .channel--featured .channel__cta {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
     .channels h2 {
       font-size:
         clamp(
-          42px,
-          13vw,
-          62px
+          34px,
+          10vw,
+          46px
         );
+    }
+
+    .channels__head > p {
+      margin-top: 12px;
+    }
+
+    .channels__footer {
+      margin-top: 40px;
     }
   }
 
