@@ -1,7 +1,11 @@
-﻿{
+{
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "jenrett-connect",
   "compatibility_date": "2026-12-17",
+  // Dirección oficial de la página de enlaces (Cloudflare crea el DNS y el certificado al publicar).
+  "routes": [
+    { "pattern": "links.jenrett.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist"
   }
