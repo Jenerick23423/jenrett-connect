@@ -1,4 +1,4 @@
-﻿export const contacts = {
+export const contacts = {
   whatsapp: {
     label: "WhatsApp",
     href: "https://wa.me/56986397333?text=Hola%2C%20vengo%20desde%20JENRETT%20y%20quisiera%20realizar%20una%20consulta.",
@@ -13,19 +13,19 @@
 
   instagram: {
     label: "Instagram",
-    href: "https://www.instagram.com/jenrettchile_/",
+    href: "https://www.instagram.com/jenrett.soluciones/",
     enabled: true
   },
 
   linkedin: {
     label: "LinkedIn",
-    href: "",
-    enabled: false
+    href: "https://www.linkedin.com/company/jenrett/",
+    enabled: true
   },
 
   website: {
     label: "Sitio web",
-    href: "https://jenrett.com",
-    enabled: false
+    href: "https://www.jenrett.com/?utm_source=instagram&utm_medium=bio&utm_campaign=connect",
+    enabled: true
   }
 };

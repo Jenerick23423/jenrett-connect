@@ -1,4 +1,4 @@
-﻿---
+---
 import JenrettCubes from "../components/JenrettCubes.astro";
 import Logo from "../components/Logo.astro";
 import ContactGrid from "../components/ContactGrid.astro";
@@ -14,12 +14,17 @@ import ContactGrid from "../components/ContactGrid.astro";
     />
     <meta name="theme-color" content="#030c15" />
 
-    <title>JENRETT | Conecta</title>
+    <title>JENRETT | WhatsApp, web y redes</title>
 
     <meta
       name="description"
-      content="JENRETT — Ingeniería, tecnología y desarrollo."
+      content="Conecta con JENRETT: escríbenos por WhatsApp, visita www.jenrett.com o síguenos en Instagram y LinkedIn. Páginas web, software, automatización e ingeniería en todo Chile."
     />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="JENRETT | Conecta con nosotros" />
+    <meta property="og:description" content="WhatsApp, sitio web, Instagram, LinkedIn y correo de JENRETT." />
+    <meta property="og:image" content="/brand/jenrett-lockup.png" />
   </head>
 
   <body>
@@ -361,9 +366,10 @@ import ContactGrid from "../components/ContactGrid.astro";
       );
   }
 
-  @media (min-width: 760px) {
+  @media (min-width: 1024px) {
 
     .hero {
+      min-height: min(100svh, 640px);
       max-width: 1200px;
 
       margin: auto;
@@ -373,16 +379,16 @@ import ContactGrid from "../components/ContactGrid.astro";
     }
 
     .hero-copy {
-      margin-top: 12vh;
+      margin-top: clamp(48px, 9vh, 90px);
     }
 
     .scene {
       position: absolute;
 
-      width: 55%;
+      width: 50%;
 
-      right: -2%;
-      top: 25%;
+      right: 0;
+      top: 8%;
 
       margin: 0;
     }
@@ -620,6 +626,44 @@ import ContactGrid from "../components/ContactGrid.astro";
   @keyframes sigil-spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero {
+      min-height: 0;
+      padding-bottom: 0;
+    }
+
+    .hero-copy {
+      margin-top: 30px;
+    }
+
+    .eyebrow {
+      margin-bottom: 12px;
+      font-size: 9px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 9vw, 40px);
+    }
+
+    .intro {
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .scene {
+      flex: none;
+      margin-top: 4px;
+    }
+
+    .hero .scene .jenrett-scene {
+      height: 200px;
+    }
+
+    .scroll-indicator {
+      display: none;
     }
   }
 
