@@ -25,6 +25,11 @@ import ContactGrid from "../components/ContactGrid.astro";
     <meta property="og:title" content="JENRETT | Conecta con nosotros" />
     <meta property="og:description" content="WhatsApp, sitio web, Instagram, LinkedIn y correo de JENRETT." />
     <meta property="og:image" content="/brand/jenrett-lockup.png" />
+    <script is:inline>
+      // Instagram y Facebook agregan ?utm_…&fbclid=… al abrir el enlace: se quitan de la barra de direcciones
+      // (la visita ya quedó registrada) para que el enlace se vea y se comparta limpio.
+      if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+    </script>
   </head>
 
   <body>
